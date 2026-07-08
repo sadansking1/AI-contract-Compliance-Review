@@ -14,8 +14,11 @@ import threading
 from datetime import datetime
 import asyncio
 
-# 配置日志
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+# 配置日志（控制台输出）
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s',
+)
 logger = logging.getLogger(__name__)
 
 # 创建FastAPI应用
@@ -28,6 +31,13 @@ ADMIN_COOKIE_NAME = "rag_admin_token"
 
 # 导入服务
 import config_data as config
+
+# 添加文件日志处理器
+_file_handler = logging.FileHandler(config.log_file, encoding='utf-8')
+_file_handler.setFormatter(logging.Formatter('%(asctime)s - %(levelname)s - %(message)s'))
+logger.addHandler(_file_handler)
+logger.info(f"日志文件: {config.log_file}")
+
 from vector_stores import VectorStoreService
 from service_factory import LLMFactory, EmbeddingFactory
 from file_parser import FileParser

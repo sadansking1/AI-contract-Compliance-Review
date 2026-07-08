@@ -43,8 +43,12 @@ history_file = os.path.join(base_dir, "chat_history.json")
 sessions_dir = os.path.join(base_dir, "sessions")
 os.makedirs(sessions_dir, exist_ok=True)
 
+# 日志目录配置
+logs_dir = os.path.join(CONFIG_DIR, "logs")
+os.makedirs(logs_dir, exist_ok=True)
+
 # 日志文件路径
-log_file = os.path.join(base_dir, "rag_app.log")
+log_file = os.path.join(logs_dir, "rag_app.log")
 
 # ==================== 文本分割配置 ====================
 # 语义分割参数

@@ -13,10 +13,9 @@ __pycache__/
 
 data/
 outputs/
+logs/
 chroma_db/
 *.log
-server.current.out.log
-server.current.err.log
 *.png
 
 .vscode/

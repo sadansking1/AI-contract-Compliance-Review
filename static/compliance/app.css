@@ -508,6 +508,23 @@ button {
     font-size: 22px;
 }
 
+.stat-tile small {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.stat-tile.ok {
+    border-color: rgba(56, 214, 189, 0.28);
+    background: linear-gradient(135deg, rgba(56, 214, 189, 0.08), var(--surface) 58%);
+}
+
+.stat-tile.warn {
+    border-color: rgba(255, 207, 92, 0.34);
+    background: linear-gradient(135deg, rgba(255, 207, 92, 0.1), var(--surface) 58%);
+}
+
 .tabs {
     display: flex;
     gap: 6px;
@@ -537,6 +554,178 @@ button {
     color: var(--soft);
     line-height: 1.75;
     white-space: pre-wrap;
+}
+
+.pass-review {
+    display: grid;
+    gap: 12px;
+}
+
+.pass-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px;
+    gap: 16px;
+    align-items: center;
+    padding: 18px;
+    border: 1px solid rgba(56, 214, 189, 0.32);
+    border-radius: 8px;
+    background:
+        linear-gradient(135deg, rgba(56, 214, 189, 0.11), transparent 48%),
+        var(--surface);
+}
+
+.pass-kicker {
+    display: inline-flex;
+    margin-bottom: 7px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 760;
+}
+
+.pass-hero h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+
+.pass-hero p {
+    margin: 0;
+    color: var(--soft);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.pass-score {
+    display: grid;
+    gap: 5px;
+    justify-items: center;
+    padding: 14px;
+    border: 1px solid rgba(111, 182, 255, 0.35);
+    border-radius: 8px;
+    background: rgba(111, 182, 255, 0.12);
+}
+
+.pass-score strong {
+    color: var(--pass);
+    font-size: 26px;
+}
+
+.pass-score span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.review-evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.review-evidence-item,
+.review-next {
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.review-evidence-item span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.review-evidence-item strong {
+    display: block;
+    margin-top: 6px;
+    color: var(--soft);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.section-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.section-heading strong {
+    font-size: 14px;
+}
+
+.section-heading span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.dimension-checks {
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.dimension-check-grid {
+    display: grid;
+    gap: 8px;
+}
+
+.dimension-check {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface-2);
+}
+
+.dimension-check.ok {
+    border-color: rgba(56, 214, 189, 0.26);
+}
+
+.dimension-check.warn {
+    border-color: rgba(255, 207, 92, 0.36);
+}
+
+.dimension-check.muted {
+    opacity: 0.78;
+}
+
+.dimension-check strong,
+.review-next strong {
+    display: block;
+    font-size: 13px;
+}
+
+.dimension-check span {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.dimension-check em {
+    min-width: 68px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    color: var(--accent);
+    background: rgba(56, 214, 189, 0.1);
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 760;
+    text-align: center;
+}
+
+.review-next ul {
+    margin: 9px 0 0;
+    padding-left: 18px;
+    color: var(--soft);
+    font-size: 13px;
+    line-height: 1.7;
 }
 
 .finding-list,
@@ -783,12 +972,20 @@ button {
     }
 
     .stats-grid,
+    .review-evidence-grid,
     .evidence-grid,
     .field-grid {
         grid-template-columns: 1fr;
     }
 
-    .report-topline {
+    .report-topline,
+    .pass-hero {
+        grid-template-columns: 1fr;
+    }
+
+    .section-heading,
+    .dimension-check {
+        align-items: flex-start;
         grid-template-columns: 1fr;
     }
 }

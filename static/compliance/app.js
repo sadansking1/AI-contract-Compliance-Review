@@ -388,23 +388,26 @@ function renderReport(report) {
     const findings = normalizeFindings(report.findings || []);
     const counts = countSeverities(findings);
     const risk = report.overall_risk_level || "pass";
+    const dimensions = report.dimensions_reviewed || [];
+    const missingCount = (report.missing_clauses || []).length;
+    const sourceCount = (report.sources || []).length;
     $("#workspace").innerHTML = `
         <div class="report-topline">
             <div>
                 <h2>${escapeHtml(report.contract_name || "合同审查报告")}</h2>
                 <div class="report-meta">
                     <span>报告 ID：${escapeHtml(report.review_id || "未保存")}</span>
-                    <span>审查维度：${(report.dimensions_reviewed || []).map(dimensionLabel).join("、") || "未指定"}</span>
+                    <span>审查维度：${dimensions.map(dimensionLabel).join("、") || "未指定"}</span>
                     <span>AI 辅助审查，需人工复核</span>
                 </div>
             </div>
             <div class="risk-pill risk-${escapeHtml(risk)}">${escapeHtml(report.overall_risk_label || riskLabels[risk] || risk)}</div>
         </div>
         <div class="stats-grid">
-            <div class="stat-tile"><span>风险发现</span><strong>${findings.length}</strong></div>
-            <div class="stat-tile"><span>高危以上</span><strong>${counts.critical + counts.high}</strong></div>
-            <div class="stat-tile"><span>缺失条款</span><strong>${(report.missing_clauses || []).length}</strong></div>
-            <div class="stat-tile"><span>证据来源</span><strong>${(report.sources || []).length}</strong></div>
+            <div class="stat-tile ${findings.length ? "warn" : "ok"}"><span>风险发现</span><strong>${findings.length}</strong><small>${findings.length ? "需要处理" : "未发现明显风险"}</small></div>
+            <div class="stat-tile ${counts.critical + counts.high ? "warn" : "ok"}"><span>高危以上</span><strong>${counts.critical + counts.high}</strong><small>${counts.critical + counts.high ? "优先复核" : "无高危项"}</small></div>
+            <div class="stat-tile ${missingCount ? "warn" : "ok"}"><span>缺失条款</span><strong>${missingCount}</strong><small>${missingCount ? "建议补充" : "未发现明显缺失"}</small></div>
+            <div class="stat-tile ${sourceCount ? "ok" : ""}"><span>审查维度</span><strong>${dimensions.length}</strong><small>${sourceCount ? `${sourceCount} 条标准证据` : "已完成维度检查"}</small></div>
         </div>
         <div class="tabs">
             <button class="tab ${state.activeTab === "findings" ? "active" : ""}" data-report-tab="findings" type="button">风险发现</button>
@@ -426,6 +429,7 @@ function renderReportTab(report, findings) {
     if (state.activeTab === "summary") {
         return `
             <div class="summary">${escapeHtml(report.summary || "暂无摘要。")}</div>
+            ${renderDimensionChecks(report)}
             ${renderMissingClauses(report.missing_clauses || [])}
         `;
     }
@@ -441,7 +445,7 @@ function renderReportTab(report, findings) {
             </div>
         `;
     }
-    return renderFindings(findings);
+    return renderFindings(report, findings);
 }
 
 function normalizeFindings(findings) {
@@ -459,9 +463,9 @@ function countSeverities(findings) {
     }, { critical: 0, high: 0, medium: 0, low: 0 });
 }
 
-function renderFindings(findings) {
+function renderFindings(report, findings) {
     if (!findings.length) {
-        return `<div class="summary">所选维度内未发现明显风险。建议仍由法务或业务负责人复核关键条款。</div>`;
+        return renderPassReview(report);
     }
     return `
         <div class="finding-list">
@@ -481,6 +485,75 @@ function renderFindings(findings) {
                     <div class="recommendation"><p><strong>修改建议：</strong>${escapeHtml(finding.recommendation || "建议人工复核并补充标准条款。")}</p></div>
                 </article>
             `).join("")}
+        </div>
+    `;
+}
+
+function renderPassReview(report) {
+    const dimensions = report.dimensions_reviewed || [];
+    const sourceCount = (report.sources || []).length;
+    const contractType = report.contract_metadata?.contract_type || "未识别";
+    const contractSummary = report.contract_metadata?.summary || "系统已完成合同结构提取。";
+    return `
+        <div class="pass-review">
+            <div class="pass-hero">
+                <div>
+                    <span class="pass-kicker">审查完成</span>
+                    <h3>所选维度未发现明显合规风险</h3>
+                    <p>系统已完成合同结构提取、标准库检索、逐维度风险识别和证据校验。当前结论为 AI 辅助初筛结果，关键条款仍建议进入人工复核。</p>
+                </div>
+                <div class="pass-score">
+                    <strong>通过</strong>
+                    <span>${dimensions.length || 0} 个维度已审查</span>
+                </div>
+            </div>
+            <div class="review-evidence-grid">
+                <div class="review-evidence-item"><span>合同类型</span><strong>${escapeHtml(contractType)}</strong></div>
+                <div class="review-evidence-item"><span>合同概述</span><strong>${escapeHtml(contractSummary)}</strong></div>
+                <div class="review-evidence-item"><span>检索依据</span><strong>${sourceCount ? `引用 ${sourceCount} 条标准片段` : "未返回可展示片段"}</strong></div>
+            </div>
+            ${renderDimensionChecks(report)}
+            <div class="review-next">
+                <strong>建议人工复核重点</strong>
+                <ul>
+                    <li>确认金额、付款节点、交付范围、验收标准等商业条款是否与真实业务一致。</li>
+                    <li>复核签约主体、授权代表、附件清单、盖章页和生效条件是否完整。</li>
+                    <li>如果合同金额较高或外包范围复杂，建议由法务对责任边界和终止条件再做人工确认。</li>
+                </ul>
+            </div>
+        </div>
+    `;
+}
+
+function renderDimensionChecks(report) {
+    const dimensions = report.dimensions_reviewed || [];
+    if (!dimensions.length) return "";
+    const byDimension = report.agent_info?.findings_by_dimension || {};
+    return `
+        <div class="dimension-checks">
+            <div class="section-heading">
+                <strong>维度审查记录</strong>
+                <span>逐项展示系统已检查的审查范围</span>
+            </div>
+            <div class="dimension-check-grid">
+                ${dimensions.map((key) => {
+                    const item = byDimension[key] || {};
+                    const skipped = item.skipped;
+                    const findingsCount = item.findings_count ?? 0;
+                    const standardsCount = item.standards_count ?? 0;
+                    const status = skipped ? "标准不足" : (findingsCount ? `${findingsCount} 项风险` : "通过");
+                    const note = skipped ? (item.reason || "知识库标准不足，建议补充标准后复核。") : `检索 ${standardsCount} 条标准，未发现明显风险。`;
+                    return `
+                        <div class="dimension-check ${skipped ? "muted" : findingsCount ? "warn" : "ok"}">
+                            <div>
+                                <strong>${escapeHtml(item.label || dimensionLabel(key))}</strong>
+                                <span>${escapeHtml(note)}</span>
+                            </div>
+                            <em>${escapeHtml(status)}</em>
+                        </div>
+                    `;
+                }).join("")}
+            </div>
         </div>
     `;
 }
