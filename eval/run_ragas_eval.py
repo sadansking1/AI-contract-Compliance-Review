@@ -32,7 +32,7 @@ except ImportError:
 
 
 DEFAULT_QUESTIONS = Path(__file__).with_name("questions.example.jsonl")
-DEFAULT_REPORT_DIR = Path(__file__).with_name("reports")
+DEFAULT_REPORT_DIR = Path(__file__).resolve().parents[1] / "evaluation_metrics" / "ragas"
 DEFAULT_METRICS = "faithfulness,context_precision"
 
 

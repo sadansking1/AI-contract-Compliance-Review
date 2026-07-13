@@ -372,7 +372,16 @@ python eval/run_ragas_eval.py --base-url http://127.0.0.1:8001
 python eval/run_ragas_eval.py --metrics faithfulness,context_precision,context_recall
 ```
 
-`context_recall` 用来检查检索是否召回了回答所需的信息。评测报告会写入 `eval/reports/ragas_latest.json`，可用于对比不同 chunk 参数、top-k、rerank 或提示词改动前后的效果。
+`context_recall` 用来检查检索是否召回了回答所需的信息。评测报告会写入 `evaluation_metrics/ragas/ragas_latest.json`，并保留带时间戳的历史报告，可用于对比不同 chunk 参数、top-k、rerank 或提示词改动前后的效果。
+
+三类评测指标默认分别保存到项目根目录下的 `evaluation_metrics` 文件夹：
+
+```text
+evaluation_metrics/
+├── rag/          # 通过率、来源命中率、关键词命中率、平均延迟
+├── ragas/        # faithfulness、context_precision、context_recall 等
+└── compliance/   # 合规通过率、风险发现数量、维度命中率、平均延迟
+```
 
 ## 面试表述建议
 
